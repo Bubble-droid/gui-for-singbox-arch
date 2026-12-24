@@ -1,0 +1,4 @@
+# makepkg outputs
+/src/
+/pkg/
+/*.pkg.tar.*

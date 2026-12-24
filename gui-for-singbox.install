@@ -1,0 +1,72 @@
+# Arch Linux pacman install scriptlet for gui-for-singbox.
+#
+# The system package installs a root daemon that manages the bundled cores.
+# This scriptlet only creates the privileged group and wires up the socket
+# unit; it never grants file capabilities and never writes sudoers rules.
+
+post_install() {
+  PKG_NAME="gui-for-singbox"
+  SOCKET_UNIT="${PKG_NAME}-daemon.socket"
+  SYSUSERS_CONFIG="/usr/lib/sysusers.d/${PKG_NAME}.conf"
+  TMPFILES_CONFIG="/usr/lib/tmpfiles.d/${PKG_NAME}.conf"
+
+  # gui-for-singbox is a privileged group: its members may ask the root daemon
+  # to start the sing-box core. Never add users automatically.
+  #
+  # The sysusers/tmpfiles alpm hooks run after package scriptlets, so do the
+  # same declarations first before starting the socket.
+  systemd-sysusers "$SYSUSERS_CONFIG"
+
+  echo "Members of the privileged group '$PKG_NAME' can manage the sing-box core."
+  echo "Add a trusted user with: sudo usermod -aG $PKG_NAME <user>"
+  echo "The user must log in again for the group change to take effect."
+
+  systemd-tmpfiles --create "$TMPFILES_CONFIG"
+
+  systemctl daemon-reload
+  systemctl enable "$SOCKET_UNIT"
+  if systemctl start "$SOCKET_UNIT"; then
+    echo "Enabled $SOCKET_UNIT; the daemon starts on the first GUI request."
+  else
+    echo "Warning: failed to start $SOCKET_UNIT." >&2
+  fi
+}
+
+post_upgrade() {
+  PKG_NAME="gui-for-singbox"
+  SERVICE_UNIT="${PKG_NAME}-daemon.service"
+
+  # Pick up any changed unit definitions before restarting the daemon.
+  systemctl daemon-reload
+
+  # Replacing the daemon binary leaves an already running instance on the old
+  # executable. Restart it so the new binary takes effect; the daemon restores
+  # a core that was running before. An inactive daemon stays inactive because
+  # socket activation starts it on the next request.
+  if systemctl is-active --quiet "$SERVICE_UNIT"; then
+    if systemctl try-restart "$SERVICE_UNIT"; then
+      echo "Restarted $SERVICE_UNIT to load the new daemon binary."
+    else
+      echo "Warning: failed to restart $SERVICE_UNIT." >&2
+    fi
+  fi
+}
+
+pre_remove() {
+  PKG_NAME="gui-for-singbox"
+  SOCKET_UNIT="${PKG_NAME}-daemon.socket"
+  SERVICE_UNIT="${PKG_NAME}-daemon.service"
+
+  systemctl disable --now "$SERVICE_UNIT"
+  systemctl disable --now "$SOCKET_UNIT"
+  systemctl daemon-reload
+}
+
+post_remove() {
+  PKG_NAME="gui-for-singbox"
+
+  if getent group "$PKG_NAME" >/dev/null 2>&1; then
+    echo "System group '$PKG_NAME' was not removed automatically."
+  fi
+  echo "Daemon state under /var/lib/$PKG_NAME was preserved."
+}
