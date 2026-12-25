@@ -62,7 +62,7 @@ build() {
     -o "${srcdir}/${_basepkg}" .
 
   CGO_ENABLED=0 go build -buildvcs=false -trimpath \
-    -ldflags "-s -w -X '${go_module}/internal/daemon.Version=${app_version}'" \
+    -ldflags "-s -w ${ldflags[*]}" \
     -o "${srcdir}/${_basepkg}-daemon" ./cmd/daemon
 }
 
