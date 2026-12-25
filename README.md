@@ -2,7 +2,11 @@
 
 Arch Linux packaging for [GUI.for.SingBox](https://github.com/Bubble-droid/GUI.for.SingBox).
 
-This repository contains the native Arch Linux VCS `PKGBUILD` (`gui-for-singbox-git`) and its pacman install scriptlet. It tracks the application repository's `dev` branch and is referenced by the application repository as the `packaging/arch` submodule.
+This repository contains the native Arch Linux VCS `PKGBUILD`
+(`gui-for-singbox-git`), its pacman install scriptlet, and the optional
+`gui-for-singbox-alpha-core` wrapper package. It tracks the application
+repository's `dev` branch and is referenced by the application repository as
+the `packaging/arch` submodule.
 
 ## Build
 
@@ -16,4 +20,20 @@ To build without installing missing dependencies or the resulting package:
 makepkg -C -c -d
 ```
 
-`pkgver()` derives the package version from the checked-out application commit. When bumping the bundled alpha sing-box core, update `_singbox_alpha` and its architecture checksums in `PKGBUILD` (for example with `updpkgsums`).
+The stable core comes from the Arch repository `sing-box` package. The alpha
+core is not bundled by default; `gui-for-singbox-git` lists
+`gui-for-singbox-alpha-core` as an optional dependency. Build and install it
+manually only when the alpha channel is needed:
+
+```bash
+cd gui-for-singbox-alpha-core
+makepkg -si
+```
+
+That package installs `/usr/lib/gui-for-singbox/cores/sing-box-alpha`, which
+the GUI and daemon use automatically once present.
+
+`pkgver()` derives the main package version from the checked-out application
+commit. When bumping the alpha core, update `pkgver` and `_singbox_alpha` along
+with the architecture checksums in `gui-for-singbox-alpha-core/PKGBUILD` (for
+example with `updpkgsums`).

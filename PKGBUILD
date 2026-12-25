@@ -21,31 +21,18 @@ optdepends=(
   'kconfig: Configure KDE system proxy'
   'glib2: Configure GNOME system proxy'
   'networkmanager: Automatically configure system DNS'
+  'gui-for-singbox-alpha-core: Use the optional alpha sing-box core'
 )
 provides=('gui-for-singbox' 'gui.for.singbox')
 conflicts=('gui-for-singbox' 'gui-for-singbox-bin')
-# Strip Go binaries explicitly with -s -w so makepkg does not rewrite them or
-# the bundled upstream alpha core.
+# Strip Go binaries explicitly with -s -w so makepkg does not rewrite them.
 options=('!debug' '!lto' '!strip')
 install=gui-for-singbox-git.install
 
 _basepkg=gui-for-singbox
-_singbox_alpha=1.15.0-beta.4
 
 source=("${pkgname}::git+https://github.com/Bubble-droid/GUI.for.SingBox.git#branch=dev")
-source_x86_64=(
-  "https://github.com/SagerNet/sing-box/releases/download/v${_singbox_alpha}/sing-box-${_singbox_alpha}-linux-amd64-glibc.tar.gz"
-)
-source_aarch64=(
-  "https://github.com/SagerNet/sing-box/releases/download/v${_singbox_alpha}/sing-box-${_singbox_alpha}-linux-arm64-glibc.tar.gz"
-)
 sha256sums=('SKIP')
-sha256sums_x86_64=(
-  '1b693e01782eb17333e4535fa5e977445d53f34ac31baedc4c10e89c1a273159'
-)
-sha256sums_aarch64=(
-  '6a8be0190c4fb5c3087f16405ea1103c8431cf823ca23ea5474107816516a5f2'
-)
 
 pkgver() {
   cd "${srcdir}/${pkgname}"
@@ -91,28 +78,16 @@ build() {
 package() {
   cd "${srcdir}/${pkgname}"
 
-  local core_arch
-  case "$CARCH" in
-    x86_64) core_arch=amd64 ;;
-    aarch64) core_arch=arm64 ;;
-    *)
-      printf 'Unsupported architecture: %s\n' "$CARCH" >&2
-      return 1
-      ;;
-  esac
-
-  local alpha_dir="${srcdir}/sing-box-${_singbox_alpha}-linux-${core_arch}-glibc"
-
   install -Dm0755 "${srcdir}/${_basepkg}" "${pkgdir}/usr/lib/${_basepkg}/${_basepkg}"
   install -Dm0755 "${srcdir}/${_basepkg}-daemon" "${pkgdir}/usr/lib/${_basepkg}/${_basepkg}-daemon"
   install -Dm0755 packaging/linux/gui-for-singbox.sh "${pkgdir}/usr/bin/${_basepkg}"
 
   # The stable core comes from the Arch sing-box package. Keep the launcher's
   # expected path as a symlink, but point the daemon at the real binary because
-  # it rejects symlinked cores.
+  # it rejects symlinked cores. The alpha core is provided on demand by the
+  # optional gui-for-singbox-alpha-core package.
   install -d "${pkgdir}/usr/lib/${_basepkg}/cores"
   ln -s /usr/bin/sing-box "${pkgdir}/usr/lib/${_basepkg}/cores/sing-box"
-  install -Dm0755 "${alpha_dir}/sing-box" "${pkgdir}/usr/lib/${_basepkg}/cores/sing-box-alpha"
 
   install -Dm0644 packaging/linux/systemd/gui-for-singbox-daemon.socket \
     "${pkgdir}/usr/lib/systemd/system/gui-for-singbox-daemon.socket"
@@ -137,6 +112,4 @@ package() {
     "${pkgdir}/usr/share/icons/hicolor/256x256/apps/gui-for-singbox.png"
 
   install -Dm0644 LICENSE "${pkgdir}/usr/share/licenses/${pkgname}/LICENSE"
-  install -Dm0644 "${alpha_dir}/LICENSE" \
-    "${pkgdir}/usr/share/licenses/${pkgname}/sing-box/LICENSE"
 }
