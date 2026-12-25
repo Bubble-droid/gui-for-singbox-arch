@@ -1,8 +1,4 @@
 # Maintainer: Bubble-droid <169905840+Bubble-droid@users.noreply.github.com>
-#
-# Optional alpha sing-box core for gui-for-singbox-git. The main package does
-# not bundle it; build and install it manually from this directory only when
-# the alpha channel is needed.
 
 pkgname=gui-for-singbox-alpha-core
 pkgver=1.15.0beta.6
@@ -12,11 +8,8 @@ arch=('x86_64' 'aarch64')
 url="https://github.com/SagerNet/sing-box"
 license=('GPL-3.0-or-later' 'LicenseRef-sing-box-exception')
 depends=('glibc')
-# The upstream core is already stripped and must be installed unchanged.
 options=('!debug' '!lto' '!strip')
 
-# Drop the hyphen from the upstream prerelease tag (1.15.0-beta.6 ->
-# 1.15.0beta.6) to keep Arch version ordering before 1.15.0.
 _singbox_alpha=1.15.0-beta.6
 
 source_x86_64=(

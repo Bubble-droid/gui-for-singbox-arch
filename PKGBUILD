@@ -1,12 +1,4 @@
 # Maintainer: Bubble-droid <169905840+Bubble-droid@users.noreply.github.com>
-#
-# Arch Linux VCS package recipe for gui-for-singbox-git. Build it manually
-# with makepkg; it is intentionally not wired into the application repository's
-# Makefile, scripts/task.sh, or GitHub Actions.
-#
-# Arch package versions cannot contain hyphens. Dropping the hyphen from the
-# git describe tag (v2.0.0-alpha.3 -> 2.0.0alpha.3) keeps vercmp ordering
-# before 2.0.0; replacing it with an underscore would sort after 2.0.0.
 
 pkgname=gui-for-singbox-git
 pkgver=2.0.0alpha.3.r8.g0f4693d
@@ -25,7 +17,6 @@ optdepends=(
 )
 provides=('gui-for-singbox' 'gui.for.singbox')
 conflicts=('gui-for-singbox' 'gui-for-singbox-bin')
-# Strip Go binaries explicitly with -s -w so makepkg does not rewrite them.
 options=('!debug' '!lto' '!strip')
 install=gui-for-singbox-git.install
 
@@ -82,10 +73,6 @@ package() {
   install -Dm0755 "${srcdir}/${_basepkg}-daemon" "${pkgdir}/usr/lib/${_basepkg}/${_basepkg}-daemon"
   install -Dm0755 packaging/linux/gui-for-singbox.sh "${pkgdir}/usr/bin/${_basepkg}"
 
-  # The stable core comes from the Arch sing-box package. Keep the launcher's
-  # expected path as a symlink, but point the daemon at the real binary because
-  # it rejects symlinked cores. The alpha core is provided on demand by the
-  # optional gui-for-singbox-alpha-core package.
   install -d "${pkgdir}/usr/lib/${_basepkg}/cores"
   ln -s /usr/bin/sing-box "${pkgdir}/usr/lib/${_basepkg}/cores/sing-box"
 
