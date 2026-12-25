@@ -1,15 +1,15 @@
 # Maintainer: Bubble-droid <169905840+Bubble-droid@users.noreply.github.com>
 #
-# Standalone Arch Linux VCS package recipe. It is intentionally not called by
-# the Makefile, scripts/task.sh, or GitHub Actions; build it manually with
-# makepkg.
+# Arch Linux VCS package recipe for gui-for-singbox-git. Build it manually
+# with makepkg; it is intentionally not wired into the application repository's
+# Makefile, scripts/task.sh, or GitHub Actions.
 #
 # Arch package versions cannot contain hyphens. Dropping the hyphen from the
 # git describe tag (v2.0.0-alpha.3 -> 2.0.0alpha.3) keeps vercmp ordering
 # before 2.0.0; replacing it with an underscore would sort after 2.0.0.
 
 pkgname=gui-for-singbox-git
-pkgver=2.0.0alpha.3.r4.g20e0040
+pkgver=2.0.0alpha.3.r8.g0f4693d
 pkgrel=1
 pkgdesc="A GUI client for sing-box (git)"
 arch=('x86_64' 'aarch64')
