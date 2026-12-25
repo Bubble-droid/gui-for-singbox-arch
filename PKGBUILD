@@ -1,38 +1,37 @@
 # Maintainer: Bubble-droid <169905840+Bubble-droid@users.noreply.github.com>
 #
-# Standalone Arch Linux package recipe. It is intentionally not called by the
-# Makefile, scripts/task.sh, or GitHub Actions; build it manually with makepkg.
+# Standalone Arch Linux VCS package recipe. It is intentionally not called by
+# the Makefile, scripts/task.sh, or GitHub Actions; build it manually with
+# makepkg.
 #
-# Arch version tags cannot contain hyphens. Dropping the hyphen from the
-# upstream tag (v2.0.0-alpha.3 -> 2.0.0alpha.3) keeps vercmp ordering before
-# 2.0.0; replacing it with an underscore would sort after 2.0.0.
+# Arch package versions cannot contain hyphens. Dropping the hyphen from the
+# git describe tag (v2.0.0-alpha.3 -> 2.0.0alpha.3) keeps vercmp ordering
+# before 2.0.0; replacing it with an underscore would sort after 2.0.0.
 
-pkgname=gui-for-singbox
+pkgname=gui-for-singbox-git
 pkgver=2.0.0alpha.3
 pkgrel=1
-pkgdesc="A GUI client for sing-box"
+pkgdesc="A GUI client for sing-box (git)"
 arch=('x86_64' 'aarch64')
 url="https://github.com/Bubble-droid/GUI.for.SingBox"
 license=('GPL-3.0-or-later')
 depends=('gtk3' 'webkit2gtk-4.1' 'polkit' 'systemd')
-makedepends=('go' 'gcc' 'pkgconf' 'nodejs' 'pnpm' 'gtk3' 'webkit2gtk-4.1')
+makedepends=('git' 'go' 'gcc' 'pkgconf' 'nodejs' 'pnpm' 'gtk3' 'webkit2gtk-4.1')
 optdepends=(
   'kconfig: Configure KDE system proxy'
   'glib2: Configure GNOME system proxy'
   'networkmanager: Automatically configure system DNS'
 )
-provides=('gui.for.singbox')
-conflicts=('gui-for-singbox-bin')
+provides=('gui-for-singbox' 'gui.for.singbox')
+conflicts=('gui-for-singbox' 'gui-for-singbox-bin')
 options=('!debug' '!lto')
-install=gui-for-singbox.install
+install=gui-for-singbox-git.install
 
-_tag=v2.0.0-alpha.3
-_commit=011681fe0fc788879a38330f8623228b7fb58f86
-_srcname="GUI.for.SingBox-${_tag#v}"
+_basepkg=gui-for-singbox
 _singbox_stable=1.14.10
 _singbox_alpha=1.15.0-beta.4
 
-source=("https://github.com/Bubble-droid/GUI.for.SingBox/archive/refs/tags/${_tag}.tar.gz")
+source=("${pkgname}::git+https://github.com/Bubble-droid/GUI.for.SingBox.git#branch=dev")
 source_x86_64=(
   "https://github.com/SagerNet/sing-box/releases/download/v${_singbox_stable}/sing-box-${_singbox_stable}-linux-amd64-glibc.tar.gz"
   "https://github.com/SagerNet/sing-box/releases/download/v${_singbox_alpha}/sing-box-${_singbox_alpha}-linux-amd64-glibc.tar.gz"
@@ -41,7 +40,7 @@ source_aarch64=(
   "https://github.com/SagerNet/sing-box/releases/download/v${_singbox_stable}/sing-box-${_singbox_stable}-linux-arm64-glibc.tar.gz"
   "https://github.com/SagerNet/sing-box/releases/download/v${_singbox_alpha}/sing-box-${_singbox_alpha}-linux-arm64-glibc.tar.gz"
 )
-sha256sums=('a2dae6da629b066230d37c88df1b7e602a2d11a6234b6d6f0f57b41019fac56b')
+sha256sums=('SKIP')
 sha256sums_x86_64=(
   'd3d8e6ae8dc5051e69266dbd07e8109e14ef9b612ae73542dfbfe10d65577e91'
   '1b693e01782eb17333e4535fa5e977445d53f34ac31baedc4c10e89c1a273159'
@@ -51,36 +50,49 @@ sha256sums_aarch64=(
   '6a8be0190c4fb5c3087f16405ea1103c8431cf823ca23ea5474107816516a5f2'
 )
 
+pkgver() {
+  cd "${srcdir}/${pkgname}"
+  git describe --long --tags --abbrev=7 --match 'v*.*.*' \
+    | sed -e 's/^v//' -e 's/-\([0-9][0-9]*\)-g/\.r\1\.g/' -e 's/-//g'
+}
+
 build() {
-  cd "${srcdir}/${_srcname}"
+  cd "${srcdir}/${pkgname}"
 
   local go_module="github.com/Bubble-droid/GUI.for.SingBox"
-  local build_date
+  local app_version git_commit git_tree_state build_date
+  app_version="$(git describe --tags --always --match 'v*.*.*')"
+  git_commit="$(git rev-parse HEAD)"
+  if [[ -z "$(git status --porcelain)" ]]; then
+    git_tree_state="clean"
+  else
+    git_tree_state="dirty"
+  fi
   build_date="$(date -u -d "@${SOURCE_DATE_EPOCH:-$(date +%s)}" +%Y-%m-%dT%H:%M:%SZ)"
   local ldflags=(
-    "-X '${go_module}/internal/build.GitVersion=${_tag}'"
-    "-X '${go_module}/internal/build.GitCommit=${_commit}'"
-    "-X '${go_module}/internal/build.GitTreeState=clean'"
+    "-X '${go_module}/internal/build.GitVersion=${app_version}'"
+    "-X '${go_module}/internal/build.GitCommit=${git_commit}'"
+    "-X '${go_module}/internal/build.GitTreeState=${git_tree_state}'"
     "-X '${go_module}/internal/build.BuildDate=${build_date}'"
     "-X '${go_module}/internal/build.BuiltBy=${PACKAGER:-makepkg}'"
     "-X '${go_module}/internal/build.SystemPackage=true'"
   )
 
   pnpm --dir frontend install --frozen-lockfile
-  VITE_APP_VERSION="${_tag}" pnpm --dir frontend build-only
+  VITE_APP_VERSION="${app_version}" pnpm --dir frontend build-only
 
   CGO_ENABLED=1 go build -buildvcs=false -trimpath \
     -tags 'desktop,production,webkit2_41,devtools' \
     -ldflags "-w -s ${ldflags[*]}" \
-    -o "${srcdir}/${pkgname}" .
+    -o "${srcdir}/${_basepkg}" .
 
   CGO_ENABLED=0 go build -buildvcs=false -trimpath \
-    -ldflags "-X '${go_module}/internal/daemon.Version=${_tag}'" \
-    -o "${srcdir}/${pkgname}-daemon" ./cmd/daemon
+    -ldflags "-X '${go_module}/internal/daemon.Version=${app_version}'" \
+    -o "${srcdir}/${_basepkg}-daemon" ./cmd/daemon
 }
 
 package() {
-  cd "${srcdir}/${_srcname}"
+  cd "${srcdir}/${pkgname}"
 
   local core_arch
   case "$CARCH" in
@@ -95,11 +107,11 @@ package() {
   local stable_dir="${srcdir}/sing-box-${_singbox_stable}-linux-${core_arch}-glibc"
   local alpha_dir="${srcdir}/sing-box-${_singbox_alpha}-linux-${core_arch}-glibc"
 
-  install -Dm0755 "${srcdir}/${pkgname}" "${pkgdir}/usr/lib/${pkgname}/${pkgname}"
-  install -Dm0755 "${srcdir}/${pkgname}-daemon" "${pkgdir}/usr/lib/${pkgname}/${pkgname}-daemon"
-  install -Dm0755 packaging/linux/gui-for-singbox.sh "${pkgdir}/usr/bin/${pkgname}"
-  install -Dm0755 "${stable_dir}/sing-box" "${pkgdir}/usr/lib/${pkgname}/cores/sing-box"
-  install -Dm0755 "${alpha_dir}/sing-box" "${pkgdir}/usr/lib/${pkgname}/cores/sing-box-alpha"
+  install -Dm0755 "${srcdir}/${_basepkg}" "${pkgdir}/usr/lib/${_basepkg}/${_basepkg}"
+  install -Dm0755 "${srcdir}/${_basepkg}-daemon" "${pkgdir}/usr/lib/${_basepkg}/${_basepkg}-daemon"
+  install -Dm0755 packaging/linux/gui-for-singbox.sh "${pkgdir}/usr/bin/${_basepkg}"
+  install -Dm0755 "${stable_dir}/sing-box" "${pkgdir}/usr/lib/${_basepkg}/cores/sing-box"
+  install -Dm0755 "${alpha_dir}/sing-box" "${pkgdir}/usr/lib/${_basepkg}/cores/sing-box-alpha"
 
   install -Dm0644 packaging/linux/systemd/gui-for-singbox-daemon.socket \
     "${pkgdir}/usr/lib/systemd/system/gui-for-singbox-daemon.socket"

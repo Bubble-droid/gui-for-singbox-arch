@@ -1,4 +1,5 @@
 # makepkg outputs
 /src/
 /pkg/
+/gui-for-singbox-git/
 /*.pkg.tar.*

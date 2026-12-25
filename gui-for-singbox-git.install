@@ -1,8 +1,10 @@
-# Arch Linux pacman install scriptlet for gui-for-singbox.
+# Arch Linux pacman install scriptlet for gui-for-singbox-git.
 #
-# The system package installs a root daemon that manages the bundled cores.
-# This scriptlet only creates the privileged group and wires up the socket
-# unit; it never grants file capabilities and never writes sudoers rules.
+# Runtime paths and systemd units intentionally keep the base name
+# gui-for-singbox, matching the other Linux packages. The package installs a
+# root daemon that manages the bundled cores; this scriptlet only creates the
+# privileged group and wires up the socket unit. It never grants file
+# capabilities and never writes sudoers rules.
 
 post_install() {
   PKG_NAME="gui-for-singbox"
