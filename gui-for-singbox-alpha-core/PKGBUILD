@@ -5,7 +5,7 @@
 # the alpha channel is needed.
 
 pkgname=gui-for-singbox-alpha-core
-pkgver=1.15.0beta.4
+pkgver=1.15.0beta.6
 pkgrel=1
 pkgdesc="Alpha sing-box core for GUI.for.SingBox"
 arch=('x86_64' 'aarch64')
@@ -15,9 +15,9 @@ depends=('glibc')
 # The upstream core is already stripped and must be installed unchanged.
 options=('!debug' '!lto' '!strip')
 
-# Drop the hyphen from the upstream prerelease tag (1.15.0-beta.4 ->
-# 1.15.0beta.4) to keep Arch version ordering before 1.15.0.
-_singbox_alpha=1.15.0-beta.4
+# Drop the hyphen from the upstream prerelease tag (1.15.0-beta.6 ->
+# 1.15.0beta.6) to keep Arch version ordering before 1.15.0.
+_singbox_alpha=1.15.0-beta.6
 
 source_x86_64=(
   "https://github.com/SagerNet/sing-box/releases/download/v${_singbox_alpha}/sing-box-${_singbox_alpha}-linux-amd64-glibc.tar.gz"
@@ -26,10 +26,10 @@ source_aarch64=(
   "https://github.com/SagerNet/sing-box/releases/download/v${_singbox_alpha}/sing-box-${_singbox_alpha}-linux-arm64-glibc.tar.gz"
 )
 sha256sums_x86_64=(
-  '1b693e01782eb17333e4535fa5e977445d53f34ac31baedc4c10e89c1a273159'
+  '0bbf1a1aa2c100b5a7be9ca089b36cae26fe3c67b8cddf65161b87d0140a1e36'
 )
 sha256sums_aarch64=(
-  '6a8be0190c4fb5c3087f16405ea1103c8431cf823ca23ea5474107816516a5f2'
+  '8fdf2bc5085b7b44c2f9002103b788b6e4869e615a7874458a00b1806ee3310d'
 )
 
 package() {
