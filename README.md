@@ -5,12 +5,15 @@ Arch Linux packaging for [GUI.for.SingBox](https://github.com/Bubble-droid/GUI.f
 This repository contains the native Arch Linux VCS `PKGBUILD`
 (`gui-for-singbox-git`), its pacman install scriptlet, and the optional
 `gui-for-singbox-alpha-core` wrapper package. It tracks the application
-repository's `dev` branch and is referenced by the application repository as
-the `packaging/arch` submodule.
+repository's `dev` branch and is maintained as an independent Git repository.
 
 ## Build
 
+Clone this repository, then run:
+
 ```bash
+git clone https://github.com/Bubble-droid/gui-for-singbox-arch.git
+cd gui-for-singbox-arch
 makepkg -si
 ```
 
