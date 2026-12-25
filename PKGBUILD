@@ -9,7 +9,7 @@
 # before 2.0.0; replacing it with an underscore would sort after 2.0.0.
 
 pkgname=gui-for-singbox-git
-pkgver=2.0.0alpha.3
+pkgver=2.0.0alpha.3.r4.g20e0040
 pkgrel=1
 pkgdesc="A GUI client for sing-box (git)"
 arch=('x86_64' 'aarch64')
@@ -24,7 +24,9 @@ optdepends=(
 )
 provides=('gui-for-singbox' 'gui.for.singbox')
 conflicts=('gui-for-singbox' 'gui-for-singbox-bin')
-options=('!debug' '!lto')
+# Strip Go binaries explicitly with -s -w so makepkg does not rewrite them or
+# the bundled upstream alpha core.
+options=('!debug' '!lto' '!strip')
 install=gui-for-singbox-git.install
 
 _basepkg=gui-for-singbox
@@ -78,11 +80,11 @@ build() {
 
   CGO_ENABLED=1 go build -buildvcs=false -trimpath \
     -tags 'desktop,production,webkit2_41,devtools' \
-    -ldflags "-w -s ${ldflags[*]}" \
+    -ldflags "-s -w ${ldflags[*]}" \
     -o "${srcdir}/${_basepkg}" .
 
   CGO_ENABLED=0 go build -buildvcs=false -trimpath \
-    -ldflags "-X '${go_module}/internal/daemon.Version=${app_version}'" \
+    -ldflags "-s -w -X '${go_module}/internal/daemon.Version=${app_version}'" \
     -o "${srcdir}/${_basepkg}-daemon" ./cmd/daemon
 }
 
