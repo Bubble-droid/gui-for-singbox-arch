@@ -1,5 +1,6 @@
-# makepkg outputs
+# makepkg downloaded sources and outputs
 /src/
 /pkg/
 /gui-for-singbox-git/
+/sing-box-*.tar.gz
 /*.pkg.tar.*
