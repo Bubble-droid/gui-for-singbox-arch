@@ -15,7 +15,7 @@ pkgdesc="A GUI client for sing-box (git)"
 arch=('x86_64' 'aarch64')
 url="https://github.com/Bubble-droid/GUI.for.SingBox"
 license=('GPL-3.0-or-later')
-depends=('gtk3' 'webkit2gtk-4.1' 'polkit' 'systemd')
+depends=('gtk3' 'webkit2gtk-4.1' 'polkit' 'systemd' 'sing-box')
 makedepends=('git' 'go' 'gcc' 'pkgconf' 'nodejs' 'pnpm' 'gtk3' 'webkit2gtk-4.1')
 optdepends=(
   'kconfig: Configure KDE system proxy'
@@ -28,25 +28,20 @@ options=('!debug' '!lto')
 install=gui-for-singbox-git.install
 
 _basepkg=gui-for-singbox
-_singbox_stable=1.14.10
 _singbox_alpha=1.15.0-beta.4
 
 source=("${pkgname}::git+https://github.com/Bubble-droid/GUI.for.SingBox.git#branch=dev")
 source_x86_64=(
-  "https://github.com/SagerNet/sing-box/releases/download/v${_singbox_stable}/sing-box-${_singbox_stable}-linux-amd64-glibc.tar.gz"
   "https://github.com/SagerNet/sing-box/releases/download/v${_singbox_alpha}/sing-box-${_singbox_alpha}-linux-amd64-glibc.tar.gz"
 )
 source_aarch64=(
-  "https://github.com/SagerNet/sing-box/releases/download/v${_singbox_stable}/sing-box-${_singbox_stable}-linux-arm64-glibc.tar.gz"
   "https://github.com/SagerNet/sing-box/releases/download/v${_singbox_alpha}/sing-box-${_singbox_alpha}-linux-arm64-glibc.tar.gz"
 )
 sha256sums=('SKIP')
 sha256sums_x86_64=(
-  'd3d8e6ae8dc5051e69266dbd07e8109e14ef9b612ae73542dfbfe10d65577e91'
   '1b693e01782eb17333e4535fa5e977445d53f34ac31baedc4c10e89c1a273159'
 )
 sha256sums_aarch64=(
-  '2a169072eb9a7e20f160ca6bc2d41f0ccb9aa5a3430bf2bc1abd8933921f5ab2'
   '6a8be0190c4fb5c3087f16405ea1103c8431cf823ca23ea5474107816516a5f2'
 )
 
@@ -104,19 +99,24 @@ package() {
       ;;
   esac
 
-  local stable_dir="${srcdir}/sing-box-${_singbox_stable}-linux-${core_arch}-glibc"
   local alpha_dir="${srcdir}/sing-box-${_singbox_alpha}-linux-${core_arch}-glibc"
 
   install -Dm0755 "${srcdir}/${_basepkg}" "${pkgdir}/usr/lib/${_basepkg}/${_basepkg}"
   install -Dm0755 "${srcdir}/${_basepkg}-daemon" "${pkgdir}/usr/lib/${_basepkg}/${_basepkg}-daemon"
   install -Dm0755 packaging/linux/gui-for-singbox.sh "${pkgdir}/usr/bin/${_basepkg}"
-  install -Dm0755 "${stable_dir}/sing-box" "${pkgdir}/usr/lib/${_basepkg}/cores/sing-box"
+
+  # The stable core comes from the Arch sing-box package. Keep the launcher's
+  # expected path as a symlink, but point the daemon at the real binary because
+  # it rejects symlinked cores.
+  install -d "${pkgdir}/usr/lib/${_basepkg}/cores"
+  ln -s /usr/bin/sing-box "${pkgdir}/usr/lib/${_basepkg}/cores/sing-box"
   install -Dm0755 "${alpha_dir}/sing-box" "${pkgdir}/usr/lib/${_basepkg}/cores/sing-box-alpha"
 
   install -Dm0644 packaging/linux/systemd/gui-for-singbox-daemon.socket \
     "${pkgdir}/usr/lib/systemd/system/gui-for-singbox-daemon.socket"
-  install -Dm0644 packaging/linux/systemd/gui-for-singbox-daemon.service \
-    "${pkgdir}/usr/lib/systemd/system/gui-for-singbox-daemon.service"
+  local daemon_service="${pkgdir}/usr/lib/systemd/system/gui-for-singbox-daemon.service"
+  install -Dm0644 packaging/linux/systemd/gui-for-singbox-daemon.service "$daemon_service"
+  sed -i "s|--stable-core /usr/lib/${_basepkg}/cores/sing-box|--stable-core /usr/bin/sing-box|" "$daemon_service"
   install -Dm0644 packaging/linux/sysusers/gui-for-singbox.conf \
     "${pkgdir}/usr/lib/sysusers.d/gui-for-singbox.conf"
   install -Dm0644 packaging/linux/tmpfiles/gui-for-singbox.conf \
@@ -135,6 +135,6 @@ package() {
     "${pkgdir}/usr/share/icons/hicolor/256x256/apps/gui-for-singbox.png"
 
   install -Dm0644 LICENSE "${pkgdir}/usr/share/licenses/${pkgname}/LICENSE"
-  install -Dm0644 "${stable_dir}/LICENSE" \
+  install -Dm0644 "${alpha_dir}/LICENSE" \
     "${pkgdir}/usr/share/licenses/${pkgname}/sing-box/LICENSE"
 }
