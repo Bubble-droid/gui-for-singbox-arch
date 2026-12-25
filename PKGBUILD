@@ -7,7 +7,7 @@ pkgdesc="A GUI client for sing-box (git)"
 arch=('x86_64' 'aarch64')
 url="https://github.com/Bubble-droid/GUI.for.SingBox"
 license=('GPL-3.0-or-later')
-depends=('gtk3' 'webkit2gtk-4.1' 'polkit' 'systemd' 'sing-box')
+depends=('gtk3' 'webkit2gtk-4.1' 'systemd' 'sing-box')
 makedepends=('git' 'go' 'gcc' 'pkgconf' 'nodejs' 'pnpm' 'gtk3' 'webkit2gtk-4.1')
 optdepends=(
   'kconfig: Configure KDE system proxy'
@@ -93,8 +93,6 @@ package() {
     "${pkgdir}/usr/share/fish/vendor_completions.d/gui-for-singbox.fish"
   install -Dm0644 packaging/linux/gui-for-singbox.desktop \
     "${pkgdir}/usr/share/applications/gui-for-singbox.desktop"
-  install -Dm0644 packaging/linux/gui-for-singbox.rules \
-    "${pkgdir}/usr/share/polkit-1/rules.d/99-gui-for-singbox.rules"
   install -Dm0644 build/appicon.png \
     "${pkgdir}/usr/share/icons/hicolor/256x256/apps/gui-for-singbox.png"
 
