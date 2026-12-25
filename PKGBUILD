@@ -1,7 +1,7 @@
 # Maintainer: Bubble-droid <169905840+Bubble-droid@users.noreply.github.com>
 
 pkgname=gui-for-singbox-git
-pkgver=2.0.0alpha.3.r10.g99ea61e
+pkgver=2.0.0alpha.3.r11.gf88fc2a
 pkgrel=1
 pkgdesc="A GUI client for sing-box (git)"
 arch=('x86_64' 'aarch64')
